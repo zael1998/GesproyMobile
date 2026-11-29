@@ -344,3 +344,26 @@ export function reabrirTarea(proyectoId, tareaId) {
 export function eliminarTarea(proyectoId, tareaId) {
   return peticion(rutaTarea(proyectoId, tareaId), { method: "DELETE" });
 }
+
+
+// COMENTARIOS DE TAREAS
+function rutaComentarios(proyectoId, tareaId, comentarioId) {
+  const base = `${rutaTarea(proyectoId, tareaId)}comentarios/`;
+  return comentarioId == null ? base : `${base}${encodeURIComponent(comentarioId)}/`;
+}
+
+export function obtenerComentarios(proyectoId, tareaId) {
+  return peticion(rutaComentarios(proyectoId, tareaId));
+}
+
+export function crearComentario(proyectoId, tareaId, contenido) {
+  return peticion(rutaComentarios(proyectoId, tareaId), {method: "POST", body: JSON.stringify({contenido})});
+}
+
+export function editarComentario(proyectoId, tareaId, comentarioId, contenido) {
+  return peticion(rutaComentarios(proyectoId, tareaId, comentarioId), {method: "PATCH", body: JSON.stringify({contenido})});
+}
+
+export function eliminarComentario(proyectoId, tareaId, comentarioId) {
+  return peticion(rutaComentarios(proyectoId, tareaId, comentarioId), {method: "DELETE"});
+}
