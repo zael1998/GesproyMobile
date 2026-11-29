@@ -309,3 +309,38 @@ export const actualizarRegistroHoras = editarRegistroHoras;
 export const eliminarHoras = eliminarRegistroHoras;
 
 export const eliminarRegistro = eliminarRegistroHoras;
+
+// ==========================================
+// GESTIÓN DE TAREAS
+// ==========================================
+
+function rutaTarea(proyectoId, tareaId) {
+  const base = `/proyectos/${encodeURIComponent(proyectoId)}/tareas/`;
+  return tareaId == null ? base : `${base}${encodeURIComponent(tareaId)}/`;
+}
+
+export function crearTarea(proyectoId, datos) {
+  return peticion(rutaTarea(proyectoId), {
+    method: "POST",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function editarTarea(proyectoId, tareaId, datos) {
+  return peticion(rutaTarea(proyectoId, tareaId), {
+    method: "PUT",
+    body: JSON.stringify(datos),
+  });
+}
+
+export function finalizarTarea(proyectoId, tareaId) {
+  return peticion(`${rutaTarea(proyectoId, tareaId)}finalizar/`, { method: "POST" });
+}
+
+export function reabrirTarea(proyectoId, tareaId) {
+  return peticion(`${rutaTarea(proyectoId, tareaId)}reabrir/`, { method: "POST" });
+}
+
+export function eliminarTarea(proyectoId, tareaId) {
+  return peticion(rutaTarea(proyectoId, tareaId), { method: "DELETE" });
+}
