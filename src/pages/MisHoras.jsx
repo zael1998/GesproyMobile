@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
-import { obtenerMisHoras } from "../services/api";
+import { obtenerMisHoras, obtenerValidacionesPendientes } from "../services/api";
 
 const formato = valor => Number(valor).toLocaleString("es-ES", { maximumFractionDigits: 2 });
 function MisHoras() {
@@ -11,6 +11,7 @@ function MisHoras() {
   const actual = `${hoy.getFullYear()}-${String(hoy.getMonth() + 1).padStart(2, "0")}`;
   const mes = /^\d{4}-(0[1-9]|1[0-2])$/.test(params.get("mes") || "") ? params.get("mes") : actual;
   const [datos, setDatos] = useState(null);
+  const [puedeValidar, setPuedeValidar] = useState(false);
   const [cargando, setCargando] = useState(true);
   const [error, setError] = useState("");
   useEffect(() => {
@@ -24,6 +25,15 @@ function MisHoras() {
     }).finally(() => { if (!cancelado) setCargando(false); });
     return () => { cancelado = true; };
   }, [mes, navigate]);
+  useEffect(() => {
+    let cancelado = false;
+    obtenerValidacionesPendientes({ soloPermiso: true }).then(respuesta => {
+      if (!cancelado) setPuedeValidar(Boolean(respuesta.puede_validar));
+    }).catch(() => {
+      if (!cancelado) setPuedeValidar(false);
+    });
+    return () => { cancelado = true; };
+  }, []);
   const registros = datos?.registros || [];
   return (
     <main className="gm-shell">
@@ -41,6 +51,11 @@ function MisHoras() {
         <span>{datos.aviso_capacidad}</span>
         {!datos.control_mensual_activo && <span>El límite mensual no está activo.</span>}
       </section>}
+      {puedeValidar && (
+        <Link to="/horas/validar" className="gm-button-secondary gm-link-button gm-validar-access">
+          Revisar y validar horas de mi equipo
+        </Link>
+      )}
       <Link to="/horas/nuevo" className="gm-button gm-link-button">+ Registrar horas</Link>
       <h2 className="gm-section-title">Horas registradas</h2>
       {cargando && <p className="gm-message">Cargando registros...</p>}

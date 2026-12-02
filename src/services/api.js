@@ -311,6 +311,35 @@ export const eliminarHoras = eliminarRegistroHoras;
 export const eliminarRegistro = eliminarRegistroHoras;
 
 // ==========================================
+// VALIDACIÓN DE HORAS
+// ==========================================
+
+export function obtenerValidacionesPendientes({ proyecto = "", offset = 0, soloPermiso = false } = {}) {
+  const params = new URLSearchParams();
+  if (soloPermiso) {
+    params.set("solo_permiso", "1");
+  } else {
+    if (proyecto) params.set("proyecto", String(proyecto));
+    if (offset > 0) params.set("offset", String(offset));
+  }
+  return peticion(`/horas/validacion/?${params.toString()}`);
+}
+
+export function validarRegistroHoras(registroId) {
+  return peticion(`/horas/validacion/registros/${encodeURIComponent(registroId)}/`, {
+    method: "POST",
+  });
+}
+
+export function validarMesHoras({ investigador_id, anio, mes, proyecto_id = null }) {
+  return peticion("/horas/validacion/mes/", {
+    method: "POST",
+    body: JSON.stringify({ investigador_id, anio, mes, proyecto_id }),
+  });
+}
+
+
+// ==========================================
 // GESTIÓN DE TAREAS
 // ==========================================
 

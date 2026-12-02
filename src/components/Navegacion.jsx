@@ -5,6 +5,7 @@ import {
 
 import {
   FolderKanban,
+  ListTodo,
   CalendarDays,
   Clock3,
   UserRound,
@@ -37,6 +38,17 @@ function Navegacion() {
 
         <span>Proyectos</span>
 
+      </NavLink>
+
+
+      <NavLink
+        to="/tareas"
+        className={({ isActive }) =>
+          `gm-nav-item ${isActive ? "gm-nav-active" : ""}`
+        }
+      >
+        <ListTodo size={23} />
+        <span>Tareas</span>
       </NavLink>
 
 

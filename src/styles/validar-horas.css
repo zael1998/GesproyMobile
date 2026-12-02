@@ -1,0 +1,77 @@
+/* Validación de horas: estilos aislados del resto de GesproyMobile. */
+.gm-validar-access {
+  display: block;
+  text-align: center;
+  margin: 0 0 14px;
+  text-decoration: none;
+}
+.gm-validacion {
+  padding-bottom: 110px;
+}
+.gm-validacion-aviso,
+.gm-validacion-filtro,
+.gm-validacion-grupo {
+  border: 1px solid #d5e5ee;
+  border-radius: 14px;
+  background: #fff;
+  padding: 16px;
+  margin: 0 0 18px;
+}
+.gm-validacion-aviso {
+  background: #eff8fc;
+  color: #295169;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.gm-validacion-filtro label {
+  display: block;
+  font-weight: 700;
+  margin: 0 0 9px;
+  font-size: 14px;
+}
+.gm-validacion-filtro select {
+  width: 100%;
+  border: 1px solid #bfd2df;
+  border-radius: 10px;
+  padding: 12px;
+  font: inherit;
+  color: #233b4d;
+  background: white;
+}
+.gm-validacion-contador {
+  font-size: 14px;
+  color: #526a78;
+  margin: 0 0 16px;
+}
+.gm-validacion-grupo { padding: 0; overflow: hidden; }
+.gm-validacion-grupo-cabecera {
+  padding: 16px;
+  background: #eef7fc;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.gm-validacion-grupo-cabecera h2 {
+  margin: 0 0 5px;
+  font-size: 18px;
+  color: #164763;
+}
+.gm-validacion-grupo-cabecera p { margin: 0; text-transform: capitalize; color: #47687a; }
+.gm-validacion-grupo-cabecera button { width: auto; }
+.gm-validacion-lista { padding: 0 16px; }
+.gm-validacion-registro { padding: 16px 0; border-top: 1px solid #e6eef3; }
+.gm-validacion-registro:first-child { border-top: 0; }
+.gm-validacion-registro-top { display: flex; justify-content: space-between; gap: 14px; }
+.gm-validacion-registro-top strong { color: #23465d; }
+.gm-validacion-registro-top > strong { white-space: nowrap; }
+.gm-validacion-registro-top p,
+.gm-validacion-descripcion { margin: 7px 0 0; font-size: 14px; color: #597285; }
+.gm-validacion-descripcion { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gm-validacion-boton { margin-top: 12px; max-width: 220px; }
+.gm-validacion-mas { display: block; width: 100%; margin-bottom: 20px; }
+@media (max-width: 480px) {
+  .gm-validacion-grupo-cabecera button { width: 100%; }
+  .gm-validacion-boton { max-width: none; }
+}

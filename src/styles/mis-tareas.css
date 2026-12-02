@@ -1,0 +1,42 @@
+/* Panel de tareas de los proyectos en proceso. Estilos aislados. */
+.gm-mistareas .gm-header { align-items: flex-start; }
+.gm-mistareas .gm-header .gm-button-secondary { white-space: nowrap; }
+.gm-mistareas-resumen { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 14px; }
+.gm-mistareas-resumen > div { background: #e8f4fa; border: 1px solid #d5e8f3; border-radius: 14px; padding: 17px 9px; display: flex; flex-direction: column; gap: 6px; align-items: center; }
+.gm-mistareas-resumen strong { font-size: 27px; color: #174e6c; }
+.gm-mistareas-resumen span { color: #52718b; font-size: 12px; text-align: center; }
+.gm-mistareas-cobertura { font-size: 13px; color: #607c90; margin: 12px 0; }
+.gm-mistareas-aviso { background: #fff7e6; border: 1px solid #f5d399; border-radius: 12px; padding: 14px; margin: 12px 0; color: #785100; }
+.gm-mistareas-aviso ul { padding-left: 19px; }
+.gm-mistareas-filtros { background: #fff; padding: 18px; border: 1px solid #dae7f1; border-radius: 16px; margin: 18px 0; }
+.gm-mistareas-filtros label { display: block; font-size: 13px; color: #244e68; font-weight: 650; margin-bottom: 7px; }
+.gm-mistareas-filtros input, .gm-mistareas-filtros select { width: 100%; padding: 11px; border: 1px solid #cbdde7; border-radius: 9px; background: #fff; color: #213e55; font: inherit; }
+.gm-mistareas-fila-filtros { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+.gm-mistareas-fila-filtros > div { min-width: 0; }
+.gm-mistareas-lista { display: flex; flex-direction: column; gap: 12px; }
+.gm-mistareas-tarjeta { background: #fff; border: 1px solid #dae7f1; box-shadow: 0 4px 16px rgba(27,76,108,.04); border-radius: 16px; padding: 18px; }
+.gm-mistareas-titulo { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 7px; }
+.gm-mistareas-proyecto { color: #12688a; font-size: 12px; font-weight: 750; }
+.gm-mistareas-estado { font-size: 11px; font-weight: 700; border-radius: 999px; padding: 5px 9px; color: #315268; background: #ecf2f7; }
+.gm-mistareas-vencida { background: #ffebeb; color: #a53131; }
+.gm-mistareas-proxima { background: #fff3d8; color: #8d5b04; }
+.gm-mistareas-finalizada { background: #e3f5e9; color: #247044; }
+.gm-mistareas-tarjeta h2 { font-size: 17px; color: #173e66; line-height: 1.4; margin: 12px 0 5px; }
+.gm-mistareas-descripcion { color: #61798b; font-size: 13px; line-height: 1.5; margin: 5px 0 14px; overflow-wrap: anywhere; }
+.gm-mistareas-datos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 14px 0; }
+.gm-mistareas-datos div { min-width: 0; }
+.gm-mistareas-datos dt { font-size: 11px; color: #778ea1; margin-bottom: 4px; }
+.gm-mistareas-datos dd { margin: 0; font-size: 13px; font-weight: 600; color: #344f63; overflow-wrap: anywhere; }
+.gm-mistareas-acciones { display: flex; flex-wrap: wrap; gap: 10px; padding-top: 12px; border-top: 1px solid #edf2f6; }
+.gm-mistareas-enlace, .gm-mistareas-imputar { display: inline-flex; align-items: center; min-height: 39px; padding: 9px 13px; border-radius: 9px; font-size: 13px; font-weight: 700; text-decoration: none; }
+.gm-mistareas-enlace { background: #edf5f9; color: #1c6586; }
+.gm-mistareas-imputar { background: #087b9d; color: #fff; }
+.gm-mistareas-mas { margin: 18px 0 20px; }
+/* Cinco accesos caben en la barra inferior de un móvil pequeño. */
+.gm-bottom-nav .gm-nav-item { padding-inline: 4px; }
+@media (max-width: 400px) {
+  .gm-mistareas .gm-header { flex-direction: column; gap: 12px; }
+  .gm-mistareas .gm-header h1 { font-size: 25px; }
+  .gm-mistareas-fila-filtros { grid-template-columns: 1fr; }
+  .gm-bottom-nav .gm-nav-item { font-size: 10px; padding-inline: 2px; }
+}
