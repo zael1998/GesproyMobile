@@ -128,11 +128,24 @@ function Perfil() {
     .map((palabra) => palabra[0].toUpperCase())
     .join("");
 
-  const nombreRol = usuario?.rol === "ADMIN"
-    ? "Administrador"
-    : usuario?.rol === "INVESTIGADOR"
-      ? "Investigador"
-      : "Usuario";
+  // El backend puede asignar varios roles a una misma persona.
+  const nombresRoles = {
+    ADMIN: "Administrador",
+    INVESTIGADOR: "Investigador",
+    ADMINISTRATIVO: "Administrativo",
+    GERENTE: "Gerente",
+    VISOR: "Visor",
+  };
+
+  const codigosRoles = [...new Set([
+    ...(usuario?.es_administrador ? ["ADMIN"] : []),
+    ...(Array.isArray(usuario?.roles) ? usuario.roles : []),
+    ...(usuario?.rol ? [usuario.rol] : []),
+  ])];
+
+  const etiquetasRoles = codigosRoles.length
+    ? codigosRoles.map((codigo) => nombresRoles[codigo] || codigo)
+    : ["Usuario"];
 
 
   return (
@@ -190,9 +203,13 @@ function Perfil() {
 
             <h2>{nombreCompleto}</h2>
 
-            <span className="gm-pill gm-pill-blue">
-              {nombreRol}
-            </span>
+            <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "center", gap: 8 }}>
+              {etiquetasRoles.map((nombreRol) => (
+                <span key={nombreRol} className="gm-pill gm-pill-blue">
+                  {nombreRol}
+                </span>
+              ))}
+            </div>
 
             <p>
               Cuenta de usuario de Gesproy
@@ -234,8 +251,8 @@ function Perfil() {
               <ShieldCheck size={20} />
 
               <div>
-                <span>Rol</span>
-                <strong>{nombreRol}</strong>
+                <span>Roles asignados</span>
+                <strong>{etiquetasRoles.join(", ")}</strong>
               </div>
 
             </div>

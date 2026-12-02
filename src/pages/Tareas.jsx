@@ -2,7 +2,7 @@ import { useEffect, useState, useCallback } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { obtenerTareasProyecto, crearTarea, editarTarea, finalizarTarea, reabrirTarea, eliminarTarea } from "../services/api";
 
-import ComentariosTarea from "../components/ComentariosTarea";
+import ComentariosTarea from "./ComentariosTarea";
 
 const formularioVacio = { nombre: "", descripcion: "", fecha_inicio: "", fecha_fin: "", horas_estimadas: "", tarea_padre: "", responsable_investigador: "" };
 const campo = { display: "block", width: "100%", boxSizing: "border-box", padding: "10px", margin: "6px 0 14px", border: "1px solid #aeb8c2", borderRadius: "8px", font: "inherit", background: "transparent", color: "inherit" };
