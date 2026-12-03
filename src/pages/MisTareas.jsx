@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, } from "react-router-dom";
 import { obtenerMisProyectos, obtenerTareasProyecto } from "../services/api";
 
 // Consultamos pocos proyectos cada vez, para no saturar el servidor
@@ -57,7 +57,6 @@ async function consultarTareas(proyectos) {
 }
 
 export default function MisTareas() {
-  const navigate = useNavigate();
   const [proyectos, setProyectos] = useState([]);
   const [tareas, setTareas] = useState([]);
   const [proyectosConsultados, setProyectosConsultados] = useState(0);
@@ -100,9 +99,7 @@ export default function MisTareas() {
         setProyectosConsultados(primerBloque.length);
       } catch (e) {
         if (cancelado) return;
-        if (e.status === 401) {
-          navigate("/login", { replace: true });
-        } else {
+        if (e.status !== 401) {
           setError(e.message || "No se han podido consultar las tareas.");
         }
       } finally {
@@ -112,7 +109,7 @@ export default function MisTareas() {
 
     iniciar();
     return () => { cancelado = true; };
-  }, [navigate, recarga]);
+  }, [recarga]);
 
   async function cargarMasProyectos() {
     if (cargando || cargandoMas || proyectosConsultados >= proyectos.length) return;
@@ -129,9 +126,7 @@ export default function MisTareas() {
       setAvisos((anteriores) => [...anteriores, ...resultado.avisos]);
       setProyectosConsultados((anteriores) => anteriores + bloque.length);
     } catch (e) {
-      if (e.status === 401) {
-        navigate("/login", { replace: true });
-      } else {
+      if (e.status !== 401) {
         setError(e.message || "No se han podido cargar más proyectos.");
       }
     } finally {

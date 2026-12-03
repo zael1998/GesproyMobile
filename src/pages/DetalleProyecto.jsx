@@ -2,7 +2,6 @@ import { useEffect, useState } from "react";
 
 import {
   Link,
-  useNavigate,
   useParams,
 } from "react-router-dom";
 
@@ -13,7 +12,6 @@ function DetalleProyecto() {
 
   const { id } = useParams();
 
-  const navigate = useNavigate();
 
   const [proyecto, setProyecto] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -41,10 +39,7 @@ function DetalleProyecto() {
 
         if (cancelado) return;
 
-        if (error.status === 401) {
-          navigate("/login", { replace: true });
-          return;
-        }
+        if (error.status === 401) return;
 
         setError(error.message);
 
@@ -63,7 +58,7 @@ function DetalleProyecto() {
       cancelado = true;
     };
 
-  }, [id, navigate]);
+  }, [id]);
 
 
   return (

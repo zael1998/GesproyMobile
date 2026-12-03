@@ -1,5 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
+import { Link, useParams } from "react-router-dom";
 import { obtenerTareasProyecto, crearTarea, editarTarea, finalizarTarea, reabrirTarea, eliminarTarea } from "../services/api";
 
 import ComentariosTarea from "./ComentariosTarea";
@@ -9,7 +9,6 @@ const campo = { display: "block", width: "100%", boxSizing: "border-box", paddin
 
 export default function Tareas() {
   const { id } = useParams();
-  const navigate = useNavigate();
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
@@ -19,9 +18,8 @@ export default function Tareas() {
   const [form, setForm] = useState(formularioVacio);
 
   const gestionarError = useCallback((e) => {
-    if (e.status === 401) navigate("/login", { replace: true });
-    else setError(e.message);
-  }, [navigate]);
+    if (e.status !== 401) setError(e.message);
+  }, []);
 
   useEffect(() => {
     let cancelado = false;
@@ -97,7 +95,7 @@ export default function Tareas() {
         {t.descripcion && <p className="gm-task-description">{t.descripcion}</p>}
         <div className="gm-task-meta"><span>Horas previstas: {t.horas_estimadas} h</span><span>Horas realizadas: {t.horas_reales} h</span><span>Inicio: {t.fecha_inicio}</span><span>Fin: {t.fecha_fin || "Sin fecha"}</span><span>Responsable: {t.responsable || "Sin asignar"}</span></div>
         {t.puede_imputar && <Link className="gm-button gm-link-button" to={`/horas/nuevo?proyecto=${id}&tarea=${t.id}`}>Registrar horas</Link>}
-        <ComentariosTarea key={`${id}-${t.id}`} proyectoId={id} tareaId={t.id} gestionarError={gestionarError} />
+        <ComentariosTarea key={`${id}-${t.id}`} proyectoId={id} tareaId={t.id} />
         {datos.puede_gestionar && editor === null && <div style={{display:"flex", flexWrap:"wrap", gap:8, marginTop:12}}>
           <button className="gm-button" disabled={ocupado} onClick={() => abrirEditor(t)}>Editar</button>
           {!t.finalizada && <button className="gm-button" disabled={ocupado} onClick={() => abrirEditor(null,t.id)}>+ Subtarea</button>}

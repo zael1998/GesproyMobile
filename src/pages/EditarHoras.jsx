@@ -1,70 +1,465 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate, useParams } from "react-router-dom";
-import { obtenerRegistro, editarRegistro, eliminarRegistro } from "../services/api";
 
-function EditarHoras() {
-  const { registroId } = useParams();
-  const navigate = useNavigate();
+import { useState } from "react";
+
+import {
+  obtenerComentarios,
+  crearComentario,
+  editarComentario,
+  eliminarComentario
+} from "../services/api";
+
+
+export default function ComentariosTarea({ proyectoId, tareaId }) {
+
+  // ESTADOS
+
+  const [abierto, setAbierto] = useState(false);
   const [datos, setDatos] = useState(null);
-  const [form, setForm] = useState({ fecha: "", fecha_fin: "", horas: "", descripcion: "" });
-  const [cargando, setCargando] = useState(true);
   const [ocupado, setOcupado] = useState(false);
   const [error, setError] = useState("");
-  useEffect(() => {
-    let cancelado = false;
-    obtenerRegistro(registroId).then(res => {
-      if (cancelado) return;
-      setDatos(res);
-      const r = res.registro;
-      setForm({ fecha: r.fecha, fecha_fin: r.fecha_fin || "", horas: r.horas, descripcion: r.descripcion || "" });
-    }).catch(e => {
-      if (cancelado) return;
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message);
-    }).finally(() => { if (!cancelado) setCargando(false); });
-    return () => { cancelado = true; };
-  }, [registroId, navigate]);
-  const registro = datos?.registro;
-  const mes = registro?.fecha.slice(0, 7);
-  const periodo = Boolean(registro?.fecha_fin);
-  const editable = datos?.puede_editar && !ocupado;
-  const volver = mes ? `/horas?mes=${mes}` : "/horas";
-  function cambiar(e) { setForm(f => ({ ...f, [e.target.name]: e.target.value })); }
-  async function operar(e, borrar = false) {
-    e?.preventDefault();
-    if (ocupado || !(borrar ? datos?.puede_eliminar : datos?.puede_editar)) return;
-    if (borrar && !window.confirm("¿Eliminar definitivamente este registro de horas?")) return;
-    if (!borrar && (form.fecha.slice(0, 7) !== mes ||
-        (periodo && (form.fecha_fin <= form.fecha || form.fecha_fin.slice(0, 7) !== mes)))) {
-      setError("Mantén las fechas dentro del mes original y la fecha final posterior a la inicial."); return;
+  const [contenido, setContenido] = useState("");
+  const [editando, setEditando] = useState(null);
+  const [mensaje, setMensaje] = useState("");
+
+
+  // GESTIONAR LOS ERRORES
+
+  function mostrarError(e) {
+
+    if (e.status !== 401) {
+      setError(e.message);
     }
-    setError(""); setOcupado(true);
-    try {
-      const res = borrar ? await eliminarRegistro(registroId) :
-        await editarRegistro(registroId, { ...form, fecha_fin: periodo ? form.fecha_fin : null });
-      navigate(volver, { replace: true, state: { mensaje: res.mensaje } });
-    } catch (e) {
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message);
-    } finally { setOcupado(false); }
+
   }
+
+
+  // CARGAR LOS COMENTARIOS DE LA TAREA
+
+  async function cargar() {
+
+    setOcupado(true);
+    setError("");
+
+    try {
+
+      setDatos(
+        await obtenerComentarios(proyectoId, tareaId)
+      );
+
+    } catch (e) {
+
+      mostrarError(e);
+
+    } finally {
+
+      setOcupado(false);
+
+    }
+
+  }
+
+
+  // MOSTRAR U OCULTAR LOS COMENTARIOS
+
+  function alternar() {
+
+    if (abierto) {
+      setAbierto(false);
+      return;
+    }
+
+    setAbierto(true);
+    setContenido("");
+    setEditando(null);
+    setMensaje("");
+    setDatos(null);
+
+    cargar();
+
+  }
+
+
+  // EJECUTAR UNA OPERACIÓN SOBRE UN COMENTARIO
+
+  async function ejecutar(accion) {
+
+    setOcupado(true);
+    setError("");
+    setMensaje("");
+
+    try {
+
+      const respuesta = await accion();
+
+      setContenido("");
+      setEditando(null);
+      setMensaje(respuesta.mensaje);
+
+
+      // RECARGAR LOS COMENTARIOS TRAS LA OPERACIÓN
+
+      try {
+
+        setDatos(
+          await obtenerComentarios(proyectoId, tareaId)
+        );
+
+      } catch (e) {
+
+        setDatos(null);
+        mostrarError(e);
+
+      }
+
+    } catch (e) {
+
+      mostrarError(e);
+
+    } finally {
+
+      setOcupado(false);
+
+    }
+
+  }
+
+
+  // CREAR O EDITAR UN COMENTARIO
+
+  function guardar(e) {
+
+    e.preventDefault();
+
+
+    // COMPROBAR LOS PERMISOS Y EL CONTENIDO
+
+    if (
+      ocupado ||
+      !datos?.puede_comentar ||
+      !contenido.trim()
+    ) {
+      return;
+    }
+
+
+    // CREAR O EDITAR SEGÚN EL ESTADO EDITANDO
+
+    ejecutar(() =>
+      editando === null
+        ? crearComentario(
+            proyectoId,
+            tareaId,
+            contenido.trim()
+          )
+        : editarComentario(
+            proyectoId,
+            tareaId,
+            editando,
+            contenido.trim()
+          )
+    );
+
+  }
+
+
+  // INTERFAZ
+
   return (
-    <main className="gm-shell">
-      <Link to={volver} className="gm-back">← Volver a mis horas</Link>
-      <header className="gm-header"><div><p className="gm-eyebrow">GESPROY · CESGA</p><h1>Registro de horas</h1></div></header>
-      {cargando && <p className="gm-message">Cargando registro...</p>}
-      {error && <p className="gm-error" role="alert">{error}</p>}
-      {registro && <form className="gm-form-card" onSubmit={operar}>
-        <h2>{registro.proyecto.acronimo} — {registro.tarea.nombre}</h2>
-        {!datos.puede_editar && <p className="gm-warning">Este registro no admite modificaciones.</p>}
-        <label htmlFor="fecha">Fecha de inicio</label><input id="fecha" name="fecha" type="date" required disabled={!editable} value={form.fecha} onChange={cambiar}/>
-        {periodo && <><label htmlFor="fecha_fin">Fecha final</label><input id="fecha_fin" name="fecha_fin" type="date" required min={form.fecha} disabled={!editable} value={form.fecha_fin} onChange={cambiar}/></>}
-        <label htmlFor="horas">Horas totales</label><input id="horas" name="horas" type="number" min="0.01" max={periodo ? 744 : 24} step="0.01" required disabled={!editable} value={form.horas} onChange={cambiar}/>
-        <label htmlFor="descripcion">Descripción</label><textarea id="descripcion" name="descripcion" rows="4" disabled={!editable} value={form.descripcion} onChange={cambiar}/>
-        {datos.puede_editar && <button type="submit" className="gm-button" disabled={ocupado}>Guardar cambios</button>}
-        {datos.puede_eliminar && <button type="button" className="gm-button gm-danger" disabled={ocupado} onClick={e => operar(e, true)}>Eliminar registro</button>}
-      </form>}
-    </main>
+
+    <section style={{ marginTop: 12 }}>
+
+      {/* BOTÓN PARA MOSTRAR U OCULTAR COMENTARIOS */}
+
+      <button
+        type="button"
+        className="gm-button"
+        disabled={ocupado}
+        onClick={alternar}
+        aria-expanded={abierto}
+      >
+        {abierto ? "Ocultar comentarios" : "Ver comentarios"}
+      </button>
+
+
+      {/* PANEL DE COMENTARIOS */}
+
+      {abierto && (
+
+        <div style={{ marginTop: 12 }}>
+
+          {/* TÍTULO Y NÚMERO DE COMENTARIOS */}
+
+          <h3>
+            Comentarios {datos ? `(${datos.comentarios.length})` : ""}
+          </h3>
+
+
+          {/* ESTADO DE CARGA */}
+
+          {ocupado && (
+            <p role="status">
+              Cargando o guardando...
+            </p>
+          )}
+
+
+          {/* MENSAJE DE ERROR */}
+
+          {error && (
+            <p className="gm-error" role="alert">
+              {error}
+            </p>
+          )}
+
+
+          {/* MENSAJE DE OPERACIÓN CORRECTA */}
+
+          {mensaje && (
+            <p role="status">
+              {mensaje}
+            </p>
+          )}
+
+
+          {/* BOTÓN PARA REINTENTAR LA CARGA */}
+
+          {!datos && !ocupado && (
+
+            <button
+              type="button"
+              className="gm-button"
+              onClick={cargar}
+            >
+              Reintentar
+            </button>
+
+          )}
+
+
+          {/* TAREA SIN COMENTARIOS */}
+
+          {datos?.comentarios.length === 0 && (
+
+            <p>
+              No hay comentarios todavía.
+            </p>
+
+          )}
+
+
+          {/* LISTADO DE COMENTARIOS */}
+
+          {datos?.comentarios.map(c => (
+
+            <div
+              key={c.id}
+              style={{
+                padding: "10px 0",
+                borderBottom: "1px solid #aeb8c2"
+              }}
+            >
+
+              {/* AUTOR DEL COMENTARIO */}
+
+              <strong>
+                {c.autor}
+              </strong>
+
+
+              {/* FECHA DE CREACIÓN */}
+
+              <p style={{ fontSize: 12 }}>
+
+                {new Date(c.fecha_creacion).toLocaleString("es-ES")}
+
+              </p>
+
+
+              {/* CONTENIDO DEL COMENTARIO */}
+
+              <p
+                style={{
+                  whiteSpace: "pre-wrap",
+                  overflowWrap: "anywhere"
+                }}
+              >
+                {c.contenido}
+              </p>
+
+
+              {/* ACCIONES DEL COMENTARIO */}
+
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8
+                }}
+              >
+
+                {/* BOTÓN PARA EDITAR */}
+
+                {c.puede_editar && (
+
+                  <button
+                    type="button"
+                    className="gm-button"
+                    disabled={ocupado}
+                    onClick={() => {
+
+                      setEditando(c.id);
+                      setContenido(c.contenido);
+                      setError("");
+                      setMensaje("");
+
+                    }}
+                  >
+                    Editar comentario
+                  </button>
+
+                )}
+
+
+                {/* BOTÓN PARA ELIMINAR */}
+
+                {c.puede_eliminar && (
+
+                  <button
+                    type="button"
+                    className="gm-button"
+                    disabled={ocupado}
+                    onClick={() => {
+
+                      if (window.confirm("¿Eliminar este comentario?")) {
+
+                        ejecutar(() =>
+                          eliminarComentario(
+                            proyectoId,
+                            tareaId,
+                            c.id
+                          )
+                        );
+
+                      }
+
+                    }}
+                  >
+                    Eliminar comentario
+                  </button>
+
+                )}
+
+              </div>
+
+            </div>
+
+          ))}
+
+
+          {/* FORMULARIO PARA CREAR O EDITAR COMENTARIOS */}
+
+          {datos?.puede_comentar && (
+
+            <form
+              onSubmit={guardar}
+              style={{ marginTop: 12 }}
+            >
+
+              <label>
+
+                {editando === null
+                  ? "Nuevo comentario"
+                  : "Editar comentario"}
+
+
+                {/* CAMPO DE TEXTO */}
+
+                <textarea
+                  value={contenido}
+                  onChange={e => setContenido(e.target.value)}
+                  required
+                  maxLength={2000}
+                  rows={4}
+                  disabled={ocupado}
+                  style={{
+                    display: "block",
+                    width: "100%",
+                    boxSizing: "border-box",
+                    padding: 10,
+                    margin: "8px 0",
+                    border: "1px solid #aeb8c2",
+                    borderRadius: 8,
+                    font: "inherit",
+                    background: "transparent",
+                    color: "inherit"
+                  }}
+                />
+
+              </label>
+
+
+              {/* CONTADOR DE CARACTERES */}
+
+              <p style={{ fontSize: 12 }}>
+                {contenido.length}/2000
+              </p>
+
+
+              {/* BOTÓN PARA PUBLICAR O GUARDAR */}
+
+              <button
+                className="gm-button"
+                type="submit"
+                disabled={ocupado || !contenido.trim()}
+              >
+                {editando === null
+                  ? "Publicar comentario"
+                  : "Guardar cambios"}
+              </button>
+
+
+              {/* BOTÓN PARA CANCELAR LA EDICIÓN */}
+
+              {editando !== null && (
+
+                <button
+                  type="button"
+                  className="gm-button"
+                  disabled={ocupado}
+                  onClick={() => {
+
+                    setEditando(null);
+                    setContenido("");
+                    setError("");
+
+                  }}
+                >
+                  Cancelar
+                </button>
+
+              )}
+
+            </form>
+
+          )}
+
+
+          {/* AVISO PARA USUARIOS SIN PERMISOS DE ESCRITURA */}
+
+          {datos && !datos.puede_comentar && (
+
+            <p>
+              Solo puedes consultar los comentarios de esta tarea.
+            </p>
+
+          )}
+
+        </div>
+
+      )}
+
+    </section>
+
   );
+
 }
-export default EditarHoras;

@@ -1,10 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
+import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { obtenerMisHoras, obtenerValidacionesPendientes } from "../services/api";
 
 const formato = valor => Number(valor).toLocaleString("es-ES", { maximumFractionDigits: 2 });
 function MisHoras() {
-  const navigate = useNavigate();
   const location = useLocation();
   const [params, setParams] = useSearchParams();
   const hoy = new Date();
@@ -20,11 +19,10 @@ function MisHoras() {
       if (!cancelado) { setDatos(respuesta); setError(""); }
     }).catch(e => {
       if (cancelado) return;
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message);
+      if (e.status !== 401) setError(e.message);
     }).finally(() => { if (!cancelado) setCargando(false); });
     return () => { cancelado = true; };
-  }, [mes, navigate]);
+  }, [mes]);
   useEffect(() => {
     let cancelado = false;
     obtenerValidacionesPendientes({ soloPermiso: true }).then(respuesta => {

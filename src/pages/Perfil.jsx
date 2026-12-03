@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 
 import { useNavigate } from "react-router-dom";
 
@@ -10,76 +10,17 @@ import {
   Building2,
 } from "lucide-react";
 
-import {
-  obtenerUsuarioActual,
-  cerrarSesion,
-} from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 
 function Perfil() {
 
   const navigate = useNavigate();
 
-  const [usuario, setUsuario] = useState(null);
-
-  const [cargando, setCargando] = useState(true);
+  const { usuario, cargando, logout } = useAuth();
   const [cerrandoSesion, setCerrandoSesion] = useState(false);
 
   const [error, setError] = useState("");
-
-
-  // ==========================================
-  // OBTENER USUARIO DE DJANGO
-  // ==========================================
-
-  useEffect(() => {
-
-    let cancelado = false;
-
-    async function cargarPerfil() {
-
-      setCargando(true);
-      setError("");
-
-      try {
-
-        const datos = await obtenerUsuarioActual();
-
-        if (!cancelado) {
-          setUsuario(datos.usuario);
-        }
-
-      } catch (error) {
-
-        if (cancelado) return;
-
-        if (error.status === 401) {
-
-          navigate("/login", {
-            replace: true,
-          });
-
-          return;
-        }
-
-        setError(error.message);
-
-      } finally {
-
-        if (!cancelado) {
-          setCargando(false);
-        }
-
-      }
-    }
-
-    cargarPerfil();
-
-    return () => {
-      cancelado = true;
-    };
-
-  }, [navigate]);
 
 
   // ==========================================
@@ -93,7 +34,7 @@ function Perfil() {
 
     try {
 
-      await cerrarSesion();
+      await logout();
 
       navigate("/login", {
         replace: true,

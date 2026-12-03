@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { obtenerMisProyectos, obtenerTareasProyecto, registrarPeriodos } from "../services/api";
 
@@ -8,7 +8,7 @@ function fechaLocal() {
     String(hoy.getDate()).padStart(2, "0")].join("-");
 }
 
-function Fila({ fila, numero, proyectos, actualizar, quitar, bloqueada, maximo, onError }) {
+function Fila({ fila, numero, proyectos, actualizar, quitar, bloqueada, maximo }) {
   const [tareas, setTareas] = useState([]);
   const [cargando, setCargando] = useState(Boolean(fila.proyecto));
   const [error, setError] = useState("");
@@ -20,11 +20,10 @@ function Fila({ fila, numero, proyectos, actualizar, quitar, bloqueada, maximo, 
     }).catch(e => {
       if (!cancelado) {
         setError(e.message);
-        onError(e);
       }
     }).finally(() => { if (!cancelado) setCargando(false); });
     return () => { cancelado = true; };
-  }, [fila.proyecto, onError]);
+  }, [fila.proyecto]);
   const opciones = tareas;
   return (
     <fieldset className="gm-imputacion">
@@ -75,13 +74,9 @@ function RegistroHoras() {
       if (!cancelado) setProyectos(datos.proyectos.filter(p => p.estado === "PROCESO"));
     }).catch(e => {
       if (cancelado) return;
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message);
+      if (e.status !== 401) setError(e.message);
     }).finally(() => { if (!cancelado) setCargando(false); });
     return () => { cancelado = true; };
-  }, [navigate]);
-  const gestionarError = useCallback(e => {
-    if (e.status === 401) navigate("/login", { replace: true });
   }, [navigate]);
   function actualizarFila(id, cambio) {
     setFilas(lista => lista.map(f => f.id === id ? { ...f, ...cambio } : f));
@@ -111,8 +106,7 @@ function RegistroHoras() {
       navigate(`/horas?mes=${fecha.slice(0, 7)}`, { replace: true,
         state: { mensaje: resultado.mensaje, aviso: resultado.aviso } });
     } catch (e) {
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message);
+      if (e.status !== 401) setError(e.message);
     } finally { setGuardando(false); }
   }
   return (
@@ -136,7 +130,7 @@ function RegistroHoras() {
         {filas.map((fila, i) => <Fila key={fila.id} fila={fila} numero={i + 1} proyectos={proyectos}
           actualizar={cambio => actualizarFila(fila.id, cambio)} bloqueada={guardando || cargando}
           quitar={filas.length > 1 ? () => setFilas(lista => lista.filter(f => f.id !== fila.id)) : null}
-          maximo={esPeriodo ? 744 : 24} onError={gestionarError}/>)}
+          maximo={esPeriodo ? 744 : 24}/>)}
         <button type="button" className="gm-button-secondary" disabled={guardando || cargando || filas.length >= 4}
           onClick={añadirFila}>+ Añadir imputación ({filas.length}/4)</button>
         {error && <p className="gm-error" role="alert">{error}</p>}

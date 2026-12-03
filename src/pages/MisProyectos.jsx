@@ -7,11 +7,13 @@ import {
 
 import {
   obtenerMisProyectos,
-  cerrarSesion,
 } from "../services/api";
 
 
+import { useAuth } from "../context/AuthContext";
+
 function MisProyectos() {
+  const { logout } = useAuth();
 
   const navigate = useNavigate();
 
@@ -62,14 +64,7 @@ function MisProyectos() {
           return;
         }
 
-        if (error.status === 401) {
-
-          navigate("/login", {
-            replace: true,
-          });
-
-          return;
-        }
+        if (error.status === 401) return;
 
         setError(error.message);
 
@@ -134,7 +129,7 @@ function MisProyectos() {
 
     try {
 
-      await cerrarSesion();
+      await logout();
 
       navigate("/login", {
         replace: true,

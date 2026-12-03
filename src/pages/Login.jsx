@@ -1,12 +1,13 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { iniciarSesion } from "../services/api";
+import { useAuth } from "../context/AuthContext";
 
 
 function Login() {
 
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [usuario, setUsuario] = useState("");
   const [password, setPassword] = useState("");
@@ -24,7 +25,7 @@ function Login() {
 
     try {
 
-      await iniciarSesion(usuario, password);
+      await login(usuario, password);
 
       navigate("/proyectos", {
         replace: true,

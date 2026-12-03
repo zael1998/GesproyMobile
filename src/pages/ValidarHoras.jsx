@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, } from "react-router-dom";
 import {
   obtenerValidacionesPendientes,
   validarRegistroHoras,
@@ -37,7 +37,6 @@ function agrupar(registros) {
 }
 
 export default function ValidarHoras() {
-  const navigate = useNavigate();
   const [proyecto, setProyecto] = useState("");
   const [proyectos, setProyectos] = useState([]);
   const [registros, setRegistros] = useState([]);
@@ -70,9 +69,8 @@ export default function ValidarHoras() {
         setSiguienteOffset(datos.siguiente_offset);
       } catch (e) {
         if (cancelado) return;
-        if (e.status === 401) {
-          navigate("/login", { replace: true });
-        } else if (e.status === 403) {
+        if (e.status === 401) return;
+        if (e.status === 403) {
           setSinPermiso(true);
           setError("No tienes autorización para validar horas con tu rol activo.");
         } else {
@@ -85,7 +83,7 @@ export default function ValidarHoras() {
 
     cargar();
     return () => { cancelado = true; };
-  }, [proyecto, revision, navigate]);
+  }, [proyecto, revision]);
 
   const grupos = useMemo(() => agrupar(registros), [registros]);
 
@@ -102,8 +100,7 @@ export default function ValidarHoras() {
       setSiguienteOffset(datos.siguiente_offset);
       setNumeroTotal(datos.numero_total || 0);
     } catch (e) {
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message || "No se pudieron cargar más registros.");
+      if (e.status !== 401) setError(e.message || "No se pudieron cargar más registros.");
     } finally {
       setCargandoMas(false);
     }
@@ -124,8 +121,7 @@ export default function ValidarHoras() {
       setMensaje(datos.mensaje || "Registro validado.");
       setRevision(n => n + 1);
     } catch (e) {
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message || "No se pudo validar el registro.");
+      if (e.status !== 401) setError(e.message || "No se pudo validar el registro.");
     } finally {
       setProcesando(false);
     }
@@ -154,8 +150,7 @@ export default function ValidarHoras() {
       setMensaje(datos.mensaje || "Mes validado.");
       setRevision(n => n + 1);
     } catch (e) {
-      if (e.status === 401) navigate("/login", { replace: true });
-      else setError(e.message || "No se pudo validar el mes.");
+      if (e.status !== 401) setError(e.message || "No se pudo validar el mes.");
     } finally {
       setProcesando(false);
     }

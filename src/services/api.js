@@ -7,6 +7,15 @@ const API_BASE = (
 ).replace(/\/+$/, "");
 
 let csrfToken = null;
+let versionSesion = 0;
+
+// Notificar al contexto sin depender de React.
+function notificarSesionCaducada(version) {
+  if (version !== versionSesion) return;
+  csrfToken = null;
+  versionSesion++;
+  window.dispatchEvent(new Event("gesproy:sesion-caducada"));
+}
 
 
 // ==========================================
@@ -80,6 +89,7 @@ export async function obtenerCsrf() {
 
 async function peticion(ruta, opciones = {}) {
 
+  const version = versionSesion;
   const metodo = (opciones.method || "GET").toUpperCase();
 
   const requiereCsrf = ![
@@ -116,6 +126,10 @@ async function peticion(ruta, opciones = {}) {
     }
   );
 
+  if (respuesta.status === 401 && ruta !== "/login/") {
+    notificarSesionCaducada(version);
+  }
+
   return procesarRespuesta(respuesta);
 }
 
@@ -126,6 +140,8 @@ async function peticion(ruta, opciones = {}) {
 
 export async function iniciarSesion(username, password) {
 
+  versionSesion++;
+  csrfToken = null;
   const datos = await peticion("/login/", {
     method: "POST",
 
@@ -149,6 +165,7 @@ export async function cerrarSesion() {
     method: "POST",
   });
 
+  versionSesion++;
   csrfToken = null;
 
   return datos;
